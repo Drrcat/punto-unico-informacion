@@ -4,3 +4,9 @@ dist
 .env
 fotos/
 coverage
+
+# Pruebas locales y diagnostico del conector
+.env.local
+salida.log
+click-visitas-error.png
+click-visitas-editor.html
