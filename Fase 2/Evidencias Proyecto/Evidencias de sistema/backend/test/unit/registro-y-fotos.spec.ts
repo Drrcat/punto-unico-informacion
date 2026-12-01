@@ -69,11 +69,13 @@ describe('conector Click Visitas sin configurar', () => {
   const fallo = (c: ConectorClickVisitas) => c.enviar(datos).then(() => { throw new Error('debía fallar'); }, (e: ErrorServicioExterno) => e);
 
   it('informa qué selectores faltan en vez de abrir el navegador', async () => {
-    expect(selectoresPendientes().length).toBe(Object.keys(SELECTORES).length);
-    const err = await fallo(new ConectorClickVisitas(entorno({})));
+    expect(selectoresPendientes()).toEqual([]);
+    const original = SELECTORES.campoClave;
+    SELECTORES.campoClave = '__CONFIRMAR__ campo clave';
+    const err = await fallo(new ConectorClickVisitas(entorno({}))).finally(() => { SELECTORES.campoClave = original; });
     expect(err).toBeInstanceOf(ErrorServicioExterno);
     expect(err.reintentable).toBe(false);
-    expect(err.message).toContain('selectores');
+    expect(err.message).toContain('campoClave');
   });
   it('exige las credenciales y la dirección', async () => {
     const err = await fallo(new ConectorClickVisitas(entorno({ clave: '' })));
