@@ -78,7 +78,7 @@ function mostrarSalas(lista) {
           <small>${escapar([sala.nombre ? `Código ${sala.codigo}` : "", piso, sala.edificio.nombre].filter(Boolean).join(" · "))}</small>
           ${areas ? `<small>Aquí funciona: ${escapar(areas)}</small>` : ""}
         </div>
-        ${sala.svgElementId ? `<a class="boton-mapa" href="${urlMapa(sala.svgElementId, sala.piso.numero)}">🗺️ Ver en el mapa</a>` : ""}
+        ${sala.svgElementId ? `<a class="boton-mapa" href="${urlMapa(sala.svgElementId, sala.piso.numero)}" data-espacio-id="${Number(sala.id)}">🗺️ Ver en el mapa</a>` : ""}
       </div>`;
   }).join("");
 }
@@ -87,4 +87,18 @@ function mostrarSalas(lista) {
 buscador.addEventListener("input", () => {
   clearTimeout(temporizadorBusqueda);
   temporizadorBusqueda = setTimeout(cargarSalas, 350);
+});
+
+// 7. Estadísticas: abrir una sala en el mapa desde esta lista suma 1 a su contador como búsqueda (lo ve el panel de
+//    escritorio en "Estadísticas"). El mapa que se abre no la vuelve a contar. Si la API no responde, no se cuenta.
+listaSalas.addEventListener("click", evento => {
+  const enlace = evento.target.closest(".boton-mapa[data-espacio-id]");
+  if (!enlace) return;
+  const cuerpo = { origen: "BUSCADOR", espacioId: Number(enlace.dataset.espacioId) };
+  const texto = buscador.value.trim();
+  if (texto) cuerpo.termino = texto.slice(0, 100);
+  // keepalive: el aviso sigue su curso aunque la página cambie al mapa
+  fetch(API_URL + "/estadisticas/selecciones", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo), keepalive: true,
+  }).catch(() => {});
 });

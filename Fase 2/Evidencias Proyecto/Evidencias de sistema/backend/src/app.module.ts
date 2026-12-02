@@ -10,6 +10,7 @@ import { IntegracionesModule } from './integraciones/integraciones.module';
 import { AreasModule } from './modulos/areas/areas.module';
 import { AuthLoginModule } from './modulos/auth/auth.module';
 import { EnrolamientoModule } from './modulos/enrolamiento/enrolamiento.module';
+import { EstadisticasModule } from './modulos/estadisticas/estadisticas.module';
 import { FaqModule } from './modulos/faq/faq.module';
 import { PisosModule } from './modulos/pisos/pisos.module';
 import { SalasModule } from './modulos/salas/salas.module';
@@ -40,6 +41,7 @@ export class AppModule {
         TramitesModule,
         EnrolamientoModule,
         FaqModule,
+        EstadisticasModule,
       ],
       providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
     };

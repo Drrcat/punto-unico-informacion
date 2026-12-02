@@ -41,6 +41,12 @@ enum TipoConsulta {
   TRAMITE
 }
 
+/// Cómo se eligió una sala en el tótem: con un clic en el mapa o con el buscador.
+enum OrigenConsulta {
+  MAPA
+  BUSCADOR
+}
+
 enum ServicioExterno {
   GOOGLE_VISION
   CORREO
@@ -535,6 +541,8 @@ model registro_consulta {
   hubo_resultado  Boolean
   /// Espacio encontrado, cuando la consulta es de tipo SALA.
   espacio_id      Int?
+  /// Cómo se eligió la sala: MAPA (clic en el plano) o BUSCADOR. Vacío en las búsquedas que se registran mientras se escribe.
+  origen          OrigenConsulta?
   creado_en       DateTime     @default(now())
 
   totem   totem    @relation(fields: [totem_id], references: [id], onDelete: Cascade)
@@ -542,6 +550,8 @@ model registro_consulta {
 
   @@index([totem_id, creado_en])
   @@index([tipo])
+  @@index([origen, creado_en])
+  @@index([espacio_id, creado_en])
 }
 
 /// Fallas de los servicios externos (Google Vision AI, correo, sistema de enrolamiento); permite investigar incidentes sin bloquear el resto del tótem.

@@ -9,7 +9,8 @@ const SECTION_META = {
   rooms: { title: 'Gestión de salas', breadcrumb: 'CONTENIDOS DEL TÓTEM' },
   areas: { title: 'Áreas', breadcrumb: 'DIRECTORIO INSTITUCIONAL' },
   faqs: { title: 'Preguntas frecuentes', breadcrumb: 'CENTRO DE AYUDA' },
-  enrollments: { title: 'Solicitudes de enrolamiento', breadcrumb: 'SEGUIMIENTO' }
+  enrollments: { title: 'Solicitudes de enrolamiento', breadcrumb: 'SEGUIMIENTO' },
+  stats: { title: 'Estadísticas', breadcrumb: 'USO DEL TÓTEM' }
 };
 
 const ENTITY_CONFIG = {
@@ -508,6 +509,7 @@ function resetSession() {
   areasLoaded = false;
   infrastructureError = '';
   data = { rooms: [], areas: [], faqs: [] };
+  resetStats();
   $('#appScreen').hidden = true;
   $('#loginScreen').hidden = false;
   $('#loginPassword').value = '';
@@ -521,6 +523,7 @@ function navigate(section) {
   if (section === 'faqs' && !faqLoaded && !faqLoading) void loadFaqs();
   if ((section === 'rooms' || section === 'areas') && !roomsLoaded && !infrastructureLoading) void loadInfrastructure();
   if (section === 'enrollments' && !enrollmentsLoaded && !enrollmentsLoading) void loadEnrollments();
+  if (section === 'stats') statsOnNavigate();
 }
 
 function renderApp() {
@@ -534,6 +537,7 @@ function renderApp() {
   $('#enrollmentNavCount').textContent = enrollmentsLoaded ? enrollmentsTotal : '—';
   if (activeSection === 'overview') renderOverview();
   else if (activeSection === 'enrollments') renderEnrollmentSection();
+  else if (activeSection === 'stats') renderStatsSection();
   else renderEntitySection(activeSection);
 }
 
@@ -604,6 +608,7 @@ function formatEnrollmentDate(date) {
 }
 
 function handleContentChange(event) {
+  if (handleStatsChange(event)) return;
   if (event.target.matches('#enrollmentStatusFilter')) {
     enrollmentStatusFilter = event.target.value;
     void loadEnrollments();
@@ -707,6 +712,7 @@ function renderTableRows(entity, rows, config) {
 }
 
 function handleContentClick(event) {
+  if (handleStatsClick(event)) return;
   const enrollmentRow = event.target.closest('[data-enrollment-id]');
   if (enrollmentRow) {
     selectedEnrollmentId = enrollmentRow.dataset.enrollmentId;
@@ -736,6 +742,10 @@ document.addEventListener('keydown', event => {
 });
 
 function handleSearchInput(event) {
+  if (event.target.matches('#statsSearch')) {
+    handleStatsSearch(event);
+    return;
+  }
   if (!event.target.matches('#searchInput')) return;
   const input = event.target;
   const start = input.selectionStart;

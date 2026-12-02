@@ -34,6 +34,14 @@ La primera instalación requiere conexión a internet para descargar Electron. E
 
 Este acceso es una simulación y no se conecta al sistema de usuarios. `FAQ_CREATED_BY_ID` permite cumplir la relación de autoría de la base de datos; no sustituye la autenticación institucional.
 
+## Estadísticas de salas
+
+La sección **Estadísticas** muestra cuántas veces se eligió cada sala en el tótem: un toque sobre la sala en el mapa suma 1 (origen *Mapa*); con el buscador se suma 1 a la sala que queda elegida cuando la persona deja de escribir unos segundos (origen *Buscador*), sin contar cada letra. Abrir una sala en el mapa desde la lista de salas también cuenta como búsqueda.
+
+- Indicadores del período (7, 30, 90 días o un año), gráfico de las 10 salas más consultadas, gráfico por día de la sala elegida, los textos con que la buscaron y una tabla con todas las salas.
+- Usa `GET /api/estadisticas/salas` y `GET /api/estadisticas/salas/:id`, que exigen el permiso `estadistica.ver`. El tótem informa cada selección con `POST /api/estadisticas/selecciones`.
+- Requiere la migración `database/prisma/migrations/0002_estadisticas_salas` (agrega la columna `origen` a `registro_consulta` y concede el permiso al rol Administrador).
+
 ## Integración FAQ
 
 La sección Preguntas frecuentes consulta `GET /faqs/admin` y `GET /faqs/categorias`. Crear, editar y eliminar usan `POST /faqs`, `PATCH /faqs/:id` y `DELETE /faqs/:id`. Los borradores y las preguntas publicadas se guardan en la base de datos; el endpoint público `GET /faqs` continúa devolviendo solo las publicadas.

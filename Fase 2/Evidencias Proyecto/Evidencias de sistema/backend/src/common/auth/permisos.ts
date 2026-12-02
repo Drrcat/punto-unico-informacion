@@ -10,6 +10,7 @@ export const PERMISOS = {
   FAQ_CREAR: 'faq.crear',
   FAQ_EDITAR: 'faq.editar',
   FAQ_ELIMINAR: 'faq.eliminar',
+  ESTADISTICA_VER: 'estadistica.ver',
 } as const;
 
 export const DESCRIPCION_PERMISOS: Record<string, string> = {
@@ -23,4 +24,5 @@ export const DESCRIPCION_PERMISOS: Record<string, string> = {
   [PERMISOS.FAQ_CREAR]: 'Crear preguntas frecuentes.',
   [PERMISOS.FAQ_EDITAR]: 'Editar preguntas frecuentes y ver los borradores.',
   [PERMISOS.FAQ_ELIMINAR]: 'Eliminar preguntas frecuentes.',
+  [PERMISOS.ESTADISTICA_VER]: 'Ver las estadísticas de uso del tótem (salas más consultadas).',
 };

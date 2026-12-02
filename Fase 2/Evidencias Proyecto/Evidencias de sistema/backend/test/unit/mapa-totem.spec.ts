@@ -28,7 +28,14 @@ describe('mapa del tótem', () => {
   it('incluye la conexión con la API y conserva los datos del archivo como respaldo', () => {
     for (const ruta of ['/api/pisos', '/api/salas?limite=100&q=']) expect(html).toContain(ruta);
     expect(html).toContain('conectarApi();');
-    expect(html).toContain('function buscarLocal(q)');
+    expect(html).toContain('function buscarLocal(q, contar)');
+  });
+
+  it('informa a las estadísticas el clic en el mapa y la búsqueda ya elegida, no cada letra', () => {
+    expect(html).toContain("'/api/estadisticas/selecciones'");
+    expect(html).toContain("contarSeleccion(z.grupo, 'MAPA')");
+    expect(html).toContain("contarSeleccion(g, 'BUSCADOR', input.value)");
+    expect(html).toContain("buscar(e.target.value, true)");
   });
 
   describe.each([2, 3])('piso %i', (piso) => {

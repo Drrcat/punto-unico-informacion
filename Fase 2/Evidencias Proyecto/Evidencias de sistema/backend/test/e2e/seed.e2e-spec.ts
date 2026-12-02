@@ -34,8 +34,9 @@ describe('Carga inicial', () => {
 
   it('crea sede, edificio, pisos, tipos y un espacio por cada sala del plano', async () => {
     const r = await ejecutarSeed(c.prisma, opciones());
-    expect(r).toMatchObject({ pisos: 2, espacios: gruposEsperados, tipos: 5, adminCreado: false });
+    expect(r).toMatchObject({ pisos: 3, espacios: gruposEsperados, tipos: 5, adminCreado: false });
     expect(await c.prisma.piso.findMany({ orderBy: { numero: 'asc' }, select: { numero: true, nombre: true, plano_svg_ruta: true } })).toEqual([
+      { numero: 1, nombre: 'Piso 1', plano_svg_ruta: 'piso-1.svg' },
       { numero: 2, nombre: 'Piso 2', plano_svg_ruta: 'piso-2.svg' },
       { numero: 3, nombre: 'Piso 3', plano_svg_ruta: 'piso-3.svg' },
     ]);

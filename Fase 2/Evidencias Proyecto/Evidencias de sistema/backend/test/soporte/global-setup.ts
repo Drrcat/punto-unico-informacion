@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import * as path from 'path';
 import { Client } from 'pg';
 
@@ -23,7 +23,11 @@ export default async function globalSetup(): Promise<void> {
   const db = new Client({ connectionString: url.toString() });
   await db.connect();
   await db.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
-  await db.query(readFileSync(path.resolve(__dirname, '../../../database/prisma/migrations/0001_init/migration.sql'), 'utf8'));
+  // Todas las migraciones, en orden (0001_init, 0002_…), como lo haría `prisma migrate deploy`.
+  const carpeta = path.resolve(__dirname, '../../../database/prisma/migrations');
+  for (const m of readdirSync(carpeta, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()) {
+    await db.query(readFileSync(path.join(carpeta, m, 'migration.sql'), 'utf8'));
+  }
   await db.end();
   process.env.TEST_DATABASE_URL = url.toString();
 }

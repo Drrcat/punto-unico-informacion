@@ -633,7 +633,7 @@
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const g = el && el.closest ? el.closest('.zona') : null;
       const z = g ? porId.get(g.dataset.id) : null;
-      if (z && z.disponible !== false){ input.value = nombreDe(z); seleccionar([z.grupo], 0, true); }
+      if (z && z.disponible !== false){ input.value = nombreDe(z); seleccionar([z.grupo], 0, true); contarSeleccion(z.grupo, 'MAPA'); }
     }
     if (punteros.size === 1){
       const [p] = Array.from(punteros.values());
@@ -687,7 +687,9 @@
     destino.querySelectorAll('.d-nav button').forEach(b => b.addEventListener('click', () => {
       actividad();
       const n = resultados.length;
+      const venia = busquedaEnCurso;
       seleccionar(resultados, (actual + Number(b.dataset.d) + n) % n, true);
+      if (venia) anotarBusqueda();                     // recorre los resultados de lo que escribió: cuenta la que deje elegida
     }));
   }
 
@@ -701,11 +703,13 @@
   }
   function limpiar(){
     turnoBusqueda++;
+    descartarBusqueda(); ultimaContada = '';
     limpiarMarcas(); resultados = []; actual = 0; input.value = '';
     sincronizarBorrar(); pintarDestino('vacio'); insignias();
   }
   function seleccionar(lista, idx, mantenerTexto){
     turnoBusqueda++;
+    descartarBusqueda();
     limpiarMarcas();
     resultados = lista; actual = idx;
     lista.forEach(g => g.zonas.forEach(z => { if (z.el) z.el.classList.add('match'); }));
@@ -738,18 +742,55 @@
     if (tipos.some(t => normalizar(t).startsWith(n))) return 4;
     return 9;
   }
-  function buscarLocal(q){
+  function buscarLocal(q, contar){
     const n = normalizar(q);
     if (!n){ limpiar(); return; }
     const hit = GRUPOS.filter(g => g.zonas[0].disponible !== false).map(g => ({ g, s: puntaje(g, n) })).filter(h => h.s < 9);
     const prioridad = g => g.piso === pisoActual ? 0 : g.piso;
     hit.sort((a, b) => (prioridad(a.g) - prioridad(b.g)) || (a.s - b.s) ||
                        (a.g.zonas[0].torre - b.g.zonas[0].torre) || (a.g.zonas[0].cx - b.g.zonas[0].cx));
-    if (hit.length) seleccionar(hit.map(h => h.g), 0, true);
+    if (hit.length){ seleccionar(hit.map(h => h.g), 0, true); if (contar) anotarBusqueda(); }
     else { limpiarMarcas(); resultados = []; insignias(); pintarDestino('nada'); }
   }
-  input.addEventListener('input', e => { actividad(); sincronizarBorrar(); buscar(e.target.value); });
-  input.addEventListener('keydown', e => { if (e.key === 'Enter' && resultados.length > 1) seleccionar(resultados, (actual + 1) % resultados.length, true); });
+  input.addEventListener('input', e => { actividad(); sincronizarBorrar(); buscar(e.target.value, true); });
+  input.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || resultados.length <= 1) return;
+    const venia = busquedaEnCurso;
+    seleccionar(resultados, (actual + 1) % resultados.length, true);
+    if (venia) anotarBusqueda();
+  });
+
+  // ---------------------------------------------------------------- estadísticas de salas
+  // Cada sala elegida suma 1 a su contador (lo ve el panel de escritorio en "Estadísticas"): un toque en el mapa cuenta
+  // de inmediato; con el buscador se cuenta la sala que queda elegida cuando la persona deja de escribir unos segundos
+  // (o de recorrer los resultados), para no contar cada letra. Los accesos rápidos y las selecciones de otras pantallas no cuentan.
+  // Si el backend no responde, la selección no se cuenta y el mapa sigue igual.
+  const PAUSA_BUSQUEDA_MS = 2500;
+  let temporizadorConteo = 0, busquedaEnCurso = false, ultimaContada = '';
+  function contarSeleccion(g, origen, termino){
+    if (!api.activa || !g) return;
+    const cuerpo = { origen, svgElementIds: g.zonas.map(z => z.id).slice(0, 20), piso: g.piso };
+    if (termino) cuerpo.termino = String(termino).trim().slice(0, 100);
+    fetch(baseApi() + '/api/estadisticas/selecciones', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo), keepalive: true
+    }).catch(() => {});
+  }
+  function anotarBusqueda(){
+    clearTimeout(temporizadorConteo);
+    busquedaEnCurso = true;
+    temporizadorConteo = setTimeout(confirmarBusqueda, PAUSA_BUSQUEDA_MS);
+  }
+  function confirmarBusqueda(){
+    clearTimeout(temporizadorConteo);
+    busquedaEnCurso = false;
+    if (!resultados.length) return;
+    const g = resultados[actual];
+    const clave = g.zonas[0].id + '|' + normalizar(input.value);
+    if (clave === ultimaContada) return;               // misma sala y mismo texto: no se cuenta dos veces seguidas
+    ultimaContada = clave;
+    contarSeleccion(g, 'BUSCADOR', input.value);
+  }
+  function descartarBusqueda(){ clearTimeout(temporizadorConteo); busquedaEnCurso = false; }
   borrar.addEventListener('click', () => { actividad(); limpiar(); input.focus(); });
 
   // ---------------------------------------------------------------- inactividad
@@ -990,23 +1031,25 @@
     const prioridad = g => g.piso === pisoActual ? 0 : g.piso;
     return lista.map((g, i) => ({ g, i })).sort((a, b) => (prioridad(a.g) - prioridad(b.g)) || (a.i - b.i)).map(x => x.g);
   }
-  function buscar(q){
+  // `contar`: la búsqueda la escribió la persona en el buscador (suma en las estadísticas; los accesos rápidos no).
+  function buscar(q, contar){
     const turno = ++turnoBusqueda;
     clearTimeout(temporizadorBusqueda);
+    descartarBusqueda();
     const n = normalizar(q);
     if (!n){ limpiar(); return; }
-    if (!api.conectada){ buscarLocal(q); return; }
+    if (!api.conectada){ buscarLocal(q, contar); return; }
     temporizadorBusqueda = setTimeout(async () => {
       try {
         const r = await pedir('/api/salas?limite=100&q=' + encodeURIComponent(textoParaApi(q, n)));
         if (turno !== turnoBusqueda) return;           // ya se escribió otra cosa
         const grupos = gruposDeApi(r.items || []);
-        if (grupos.length) seleccionar(grupos, 0, true);
-        else buscarLocal(q);                           // sinónimos y detalle del plano; si tampoco hay, "No encontramos ese lugar"
+        if (grupos.length){ seleccionar(grupos, 0, true); if (contar) anotarBusqueda(); }
+        else buscarLocal(q, contar);                   // sinónimos y detalle del plano; si tampoco hay, "No encontramos ese lugar"
       } catch (e){
         if (turno !== turnoBusqueda) return;
         marcarApi(false, e);
-        buscarLocal(q);
+        buscarLocal(q, contar);
       }
     }, 150);
   }
