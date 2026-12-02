@@ -625,7 +625,7 @@ function renderOverview() {
     { section: 'faqs', icon: '?', title: 'Preguntas frecuentes', subtitle: 'Respuestas para consultas habituales', count: faqLoaded ? data.faqs.length : '—' }
   ];
   $('#appContent').innerHTML = `
-    <div class="page-heading"><div><p class="eyebrow">VISTA GENERAL</p><h1>¡Bienvenido al panel!</h1><p>Administra los contenidos que verá la comunidad estudiantil en el tótem.</p></div><div class="heading-actions"><button class="button primary" data-action="create" data-entity="rooms">＋ Agregar sala</button></div></div>
+    <div class="page-heading"><div><p class="eyebrow">VISTA GENERAL</p><h1>¡Bienvenido al panel!</h1><p>Administra los contenidos que verá la comunidad estudiantil en el tótem.</p></div></div>
     <div class="kpi-grid">
       ${kpiCard('Salas registradas', roomsLoaded ? data.rooms.length : '—', '⌂', 'Espacios del campus')}
       ${kpiCard('Áreas', areasLoaded ? data.areas.length : '—', '⌖', 'Puntos de atención')}
@@ -637,7 +637,6 @@ function renderOverview() {
         ${modules.map(module => `<button class="module-row" style="width:100%;background:transparent;border:0;text-align:left;cursor:pointer" data-action="navigate" data-section="${module.section}"><span class="module-icon">${module.icon}</span><span><strong>${module.title}</strong><small>${module.subtitle}</small></span><span class="row-count">${module.count}</span></button>`).join('')}
       </div></section>
       <section class="panel"><div class="panel-header"><div><h2>Accesos rápidos</h2><p>Administra la información desde sus módulos.</p></div></div><div class="quick-actions">
-        ${quickAction('＋', 'Registrar una sala', 'Agregar ubicación del campus', 'rooms')}
         ${quickAction('＋', 'Agregar área', 'Indicar dónde recibir orientación', 'areas')}
         ${quickAction('＋', 'Crear pregunta frecuente', 'Incorporar una respuesta útil', 'faqs')}
       </div></section>
@@ -662,7 +661,8 @@ function renderEntitySection(entity) {
     ...Object.values(item),
     ...(entity === 'areas' ? [getAreaLocation(item)] : [])
   ].some(value => String(value ?? '').toLowerCase().includes(normalizedQuery)));
-  const headerActions = `<button class="button primary" data-action="create" data-entity="${entity}">＋ Agregar ${config.singular}</button>`;
+  // Las salas vienen del plano de la sede: desde el panel se editan, pero no se crean.
+  const headerActions = entity === 'rooms' ? '' : `<button class="button primary" data-action="create" data-entity="${entity}">＋ Agregar ${config.singular}</button>`;
   const callout = entity === 'faqs'
     ? `<div class="callout"><span class="callout-icon">ⓘ</span><div><strong>Preguntas frecuentes conectadas a la API</strong>Los cambios se guardan en la base de datos y las preguntas publicadas aparecen en el tótem.</div></div>`
     : entity === 'areas'
