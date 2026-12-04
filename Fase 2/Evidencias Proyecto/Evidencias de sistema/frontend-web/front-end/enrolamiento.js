@@ -79,6 +79,13 @@ async function esperando(boton, tarea) {
 }
 
 // 4. Paso 1: enviar el código al correo
+// Sin el consentimiento para tratar datos biométricos (Ley 21.719) no se puede continuar
+const aceptoDatos = document.getElementById("acepto-datos");
+const botonEnviarCorreo = document.getElementById("enviar-correo");
+const revisarConsentimiento = () => (botonEnviarCorreo.disabled = !aceptoDatos.checked);
+aceptoDatos.addEventListener("change", revisarConsentimiento);
+revisarConsentimiento();   // por si el navegador recordó la casilla marcada al volver a la página
+
 pasos.correo.addEventListener("submit", evento => {
   evento.preventDefault();
   esperando(evento.submitter, async () => {

@@ -423,6 +423,27 @@ body.pagina-mapa { height: 100vh; overflow: hidden; }
 .panel h2 { font-size: 30px; letter-spacing: -0.03em; }
 #aviso { margin-bottom: 18px; padding: 20px; }
 
+.consentimiento {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  background: var(--principal-palido);
+  color: var(--texto-suave);
+  font-size: 16px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.consentimiento input {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-top: 2px;
+  accent-color: var(--principal);
+}
+
 .campo-codigo { font-size: 36px; letter-spacing: 0.4em; text-align: center; }
 
 .boton-principal {

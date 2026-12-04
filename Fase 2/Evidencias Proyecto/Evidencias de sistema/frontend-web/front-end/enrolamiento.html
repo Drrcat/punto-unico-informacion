@@ -39,7 +39,19 @@
       <label for="correo"><b>Tu correo institucional</b></label>
       <p class="nota" id="dominios"></p>
       <input type="email" id="correo" class="buscador" placeholder="nombre.apellido@duocuc.cl" autocomplete="off" required>
-      <button type="submit" class="boton-principal">Enviar código a mi correo</button>
+
+      <!-- Consentimiento expreso para tratar datos biométricos (dato sensible según la Ley 21.719) -->
+      <label class="consentimiento" for="acepto-datos">
+        <input type="checkbox" id="acepto-datos" required>
+        <span>
+          Autorizo el tratamiento de mi fotografía y de mis datos biométricos faciales, que la
+          <b>Ley N° 21.719 de Protección de Datos Personales</b> considera datos sensibles, con el único fin
+          de identificarme al ingresar a la sede. Sé que puedo retirar este consentimiento y ejercer mis derechos
+          de acceso, rectificación, supresión, oposición, portabilidad y bloqueo en cualquier momento.
+        </span>
+      </label>
+
+      <button type="submit" class="boton-principal" id="enviar-correo" disabled>Enviar código a mi correo</button>
     </form>
 
     <!-- Paso 2: código de 6 dígitos -->
